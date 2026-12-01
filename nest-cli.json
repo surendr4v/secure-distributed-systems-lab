@@ -45,6 +45,15 @@
       "compilerOptions": {
         "tsConfigPath": "apps/audit-service/tsconfig.app.json"
       }
+    },
+    "reservations": {
+      "type": "application",
+      "root": "apps/reservations",
+      "entryFile": "main",
+      "sourceRoot": "apps/reservations/src",
+      "compilerOptions": {
+        "tsConfigPath": "apps/reservations/tsconfig.app.json"
+      }
     }
   }
 }

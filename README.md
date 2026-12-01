@@ -108,6 +108,24 @@ flowchart LR
 
 Service-to-service calls: `x-service-secret: <INTERNAL_SHARED_SECRET>` plus optional `x-service-name`.
 
+## Reservation Lifecycle Feature
+
+The reservation service provides secure room booking with optimistic concurrency and replay protection:
+
+- `POST /api/reservations` — create a pending reservation (`reservations:write`)
+- `GET /api/reservations` — list reservations, optionally filtered by `roomId` (`reservations:read`)
+- `GET /api/reservations/:id` — retrieve one reservation (`reservations:read`)
+- `PATCH /api/reservations/:id/confirm` — confirm a pending reservation (`reservations:manage`)
+- `PATCH /api/reservations/:id/cancel` — cancel a reservation (`reservations:manage`)
+
+Reservations reject overlapping stays for the same room, support `Idempotency-Key` replay with payload conflict detection, and use `expectedVersion` for stale-state protection. Lifecycle transitions emit in-memory outbox events for future broker persistence.
+
+Run the feature locally with:
+
+```bash
+pnpm run start:reservations
+```
+
 ## Run Locally
 
 ```bash
