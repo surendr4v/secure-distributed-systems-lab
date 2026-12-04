@@ -11,3 +11,8 @@ export * from './security/roles.decorator';
 export * from './http/secure-defaults';
 export * from './observability/metrics.registry';
 export * from './observability/otel';
+export * from './resilience/circuit-breaker';
+export * from './resilience/circuit-breaker.registry';
+export * from './resilience/circuit-breaker.errors';
+export * from './resilience/circuit-breaker.types';
+export * from './resilience/resilience.module';
