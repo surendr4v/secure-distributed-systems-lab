@@ -158,3 +158,15 @@ See `RELEASE_NOTES.md` for version history (current: v0.1.0).
 - Add persistence (Mongo/Postgres) with idempotency keys.
 - Wire distributed tracing (OpenTelemetry) and metrics.
 - Add e2e security tests, contract tests for mesh calls, and rate limiting.
+
+## Circuit Breaker Feature
+
+The shared resilience package now provides configurable circuit breakers for downstream dependencies. Breakers start closed, open after a configured failure threshold, allow timed half-open probes, and close after successful recovery probes.
+
+Operational endpoints are available on the reservation service:
+
+- `GET /api/resilience/circuit-breakers` — list breaker state snapshots
+- `GET /api/resilience/circuit-breakers/:name` — inspect one breaker
+- `PATCH /api/resilience/circuit-breakers/:name/reset` — manually reset one breaker
+
+See `docs/circuit-breaker.md` for usage and configuration details.
