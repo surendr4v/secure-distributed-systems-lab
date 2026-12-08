@@ -170,3 +170,9 @@ Operational endpoints are available on the reservation service:
 - `PATCH /api/resilience/circuit-breakers/:name/reset` — manually reset one breaker
 
 See `docs/circuit-breaker.md` for usage and configuration details.
+
+## Observability Feature
+
+The reservation service supports W3C `traceparent` and `x-trace-id` propagation, response trace headers, request duration metrics, and a Prometheus `/api/metrics` endpoint.
+
+See `docs/observability.md` for propagation rules and exported metric names.
