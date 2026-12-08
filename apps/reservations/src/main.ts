@@ -1,9 +1,12 @@
 import { NestFactory } from '@nestjs/core';
 import helmet from 'helmet';
 import { ValidationPipe } from '@nestjs/common';
+import { initOtel } from '../../../libs/shared/src/observability/otel';
 import { ReservationModule } from './reservation.module';
 
 async function bootstrap() {
+  await initOtel();
+
   const app = await NestFactory.create(ReservationModule, {
     logger: ['log', 'error', 'warn'],
   });
