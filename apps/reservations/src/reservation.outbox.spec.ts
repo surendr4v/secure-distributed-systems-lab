@@ -11,6 +11,7 @@ describe('ReservationOutbox', () => {
     });
 
     expect(created.createdAt).toBeTruthy();
+    expect(created.id).toBeTruthy();
     expect(outbox.list()).toEqual([created]);
   });
 
@@ -18,13 +19,74 @@ describe('ReservationOutbox', () => {
     const outbox = new ReservationOutbox();
     const events = outbox.list();
     events.push({
+      id: 'fake',
       eventType: 'RESERVATION_CANCELLED',
       reservationId: 'reservation-1',
       actor: 'system',
       status: 'cancelled',
       createdAt: new Date().toISOString(),
+      outboxStatus: 'pending',
+      attempts: 0,
+      nextAttemptAt: new Date().toISOString(),
     });
 
     expect(outbox.list()).toHaveLength(0);
+  });
+
+  it('tracks sent events and outbox statistics', () => {
+    const outbox = new ReservationOutbox();
+    const event = outbox.enqueue({
+      eventType: 'RESERVATION_CREATED',
+      reservationId: 'reservation-1',
+      actor: 'guest-1',
+      status: 'pending',
+    });
+
+    expect(outbox.markSent(event.id)).toBe(true);
+    expect(outbox.find(event.id)?.outboxStatus).toBe('sent');
+    expect(outbox.getStats()).toEqual({
+      count: 1,
+      pending: 0,
+      sent: 1,
+      deadLetter: 0,
+    });
+  });
+
+  it('moves events to dead letter after max attempts', () => {
+    const outbox = new ReservationOutbox(2);
+    const event = outbox.enqueue({
+      eventType: 'RESERVATION_CONFIRMED',
+      reservationId: 'reservation-1',
+      actor: 'operator',
+      status: 'confirmed',
+    });
+
+    outbox.markFailed(event.id, 'first failure');
+    expect(outbox.find(event.id)?.outboxStatus).toBe('pending');
+    outbox.markFailed(event.id, 'second failure');
+
+    const dead = outbox.find(event.id);
+    expect(dead?.outboxStatus).toBe('dead_letter');
+    expect(dead?.attempts).toBe(2);
+    expect(dead?.lastError).toBe('second failure');
+    expect(outbox.getStats().deadLetter).toBe(1);
+  });
+
+  it('retries dead-letter events from the beginning', () => {
+    const outbox = new ReservationOutbox(1);
+    const event = outbox.enqueue({
+      eventType: 'RESERVATION_CANCELLED',
+      reservationId: 'reservation-1',
+      actor: 'system',
+      status: 'cancelled',
+    });
+    outbox.markFailed(event.id, 'broker unavailable');
+
+    expect(outbox.retry(event.id)).toBe(true);
+    expect(outbox.find(event.id)).toMatchObject({
+      outboxStatus: 'pending',
+      attempts: 0,
+      lastError: undefined,
+    });
   });
 });
