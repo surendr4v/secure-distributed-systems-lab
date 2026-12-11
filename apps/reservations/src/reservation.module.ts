@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { ObservabilityModule } from '../../../libs/shared/src/observability/observability.module';
 import { ResilienceModule } from '../../../libs/shared/src/resilience/resilience.module';
 import { ObservabilityController } from './observability.controller';
+import { ReservationOutboxController } from './outbox.controller';
 import { ReservationController } from './reservation.controller';
 import { ReservationOutbox } from './reservation.outbox';
 import { ReservationRepository } from './reservation.repository';
@@ -13,6 +14,7 @@ import { SystemController } from './system.controller';
   imports: [ResilienceModule, ObservabilityModule],
   controllers: [
     ReservationController,
+    ReservationOutboxController,
     ReservationResilienceController,
     ObservabilityController,
     SystemController,
