@@ -15,3 +15,26 @@ export interface Reservation {
   idempotencyKey?: string;
   createdBy?: string;
 }
+
+export type ReservationOutboxStatus = 'pending' | 'sent' | 'dead_letter';
+
+export interface ReservationOutboxEvent {
+  id: string;
+  eventType: string;
+  reservationId: string;
+  actor: string;
+  status: string;
+  createdAt: string;
+  outboxStatus: ReservationOutboxStatus;
+  attempts: number;
+  nextAttemptAt: string;
+  sentAt?: string;
+  lastError?: string;
+}
+
+export interface ReservationOutboxStats {
+  count: number;
+  pending: number;
+  sent: number;
+  deadLetter: number;
+}
