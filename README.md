@@ -126,6 +126,17 @@ Run the feature locally with:
 pnpm run start:reservations
 ```
 
+## Transactional Outbox Operations
+
+The reservation lifecycle service now exposes delivery state for its in-memory transactional outbox:
+
+- Events have pending, sent, and dead-letter states.
+- Failed delivery attempts receive exponential backoff and an attempt counter.
+- Operators can list, inspect, and retry events through protected outbox endpoints.
+- `GET /api/ready` becomes unhealthy when the outbox has dead-lettered events.
+
+See `docs/outbox.md` for endpoints and role requirements.
+
 ## Run Locally
 
 ```bash
