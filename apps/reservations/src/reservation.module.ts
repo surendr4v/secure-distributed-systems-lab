@@ -7,6 +7,8 @@ import { ReservationController } from './reservation.controller';
 import { ReservationOutbox } from './reservation.outbox';
 import { ReservationRepository } from './reservation.repository';
 import { ReservationService } from './reservation.service';
+import { ReservationEventBroker } from './reservation.event-broker';
+import { ReservationEventPublisher } from './reservation.event-publisher';
 import { ReservationResilienceController } from './resilience.controller';
 import { SystemController } from './system.controller';
 
@@ -19,7 +21,13 @@ import { SystemController } from './system.controller';
     ObservabilityController,
     SystemController,
   ],
-  providers: [ReservationService, ReservationRepository, ReservationOutbox],
+  providers: [
+    ReservationService,
+    ReservationRepository,
+    ReservationOutbox,
+    ReservationEventBroker,
+    ReservationEventPublisher,
+  ],
   exports: [ReservationService],
 })
 export class ReservationModule {}

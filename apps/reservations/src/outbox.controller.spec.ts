@@ -1,11 +1,15 @@
 import { NotFoundException } from '@nestjs/common';
 import { ReservationOutboxController } from './outbox.controller';
 import { ReservationOutbox } from './reservation.outbox';
+import { ReservationEventBroker } from './reservation.event-broker';
+import { ReservationEventPublisher } from './reservation.event-publisher';
 
 describe('ReservationOutboxController', () => {
   it('lists events and returns outbox statistics', () => {
     const outbox = new ReservationOutbox();
-    const controller = new ReservationOutboxController(outbox);
+    const broker = new ReservationEventBroker();
+    const publisher = new ReservationEventPublisher(outbox, broker);
+    const controller = new ReservationOutboxController(outbox, publisher);
     const event = outbox.enqueue({
       eventType: 'RESERVATION_CREATED',
       reservationId: 'reservation-1',
@@ -20,11 +24,18 @@ describe('ReservationOutboxController', () => {
       sent: 0,
       deadLetter: 0,
     });
+    expect(controller.integrity()).toEqual({
+      chainValid: true,
+      broker: { accepted: 0, subscribers: 0 },
+    });
   });
 
   it('retries an event and rejects unknown IDs', () => {
     const outbox = new ReservationOutbox();
-    const controller = new ReservationOutboxController(outbox);
+    const controller = new ReservationOutboxController(
+      outbox,
+      new ReservationEventPublisher(outbox, new ReservationEventBroker()),
+    );
     const event = outbox.enqueue({
       eventType: 'RESERVATION_CANCELLED',
       reservationId: 'reservation-1',

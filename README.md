@@ -95,7 +95,7 @@ flowchart LR
 - Role-based authorization: controller-level `@Roles`.
 - Rate limiting: per-client request quota via `@nestjs/throttler` (global `ThrottlerGuard`), configurable through `THROTTLE_TTL` / `THROTTLE_LIMIT`.
 - Input validation: class-validator DTOs + global `ValidationPipe`.
-- Event-driven integrity checks: **TODO** (wire broker + idempotent handlers).
+- Event-driven integrity checks: reservation lifecycle events are hash-chained, verified before publication, and delivered through an idempotent in-memory broker with retry handling.
 - Idempotency patterns: supported with `Idempotency-Key`/`idempotency-key` headers, payload hashing, replay deduplication, and `409 Conflict` for mismatched reuse.
 - Circuit breaker: **TODO** (e.g., opossum or mesh policy).
 
@@ -136,6 +136,8 @@ The reservation lifecycle service now exposes delivery state for its in-memory t
 - `GET /api/ready` becomes unhealthy when the outbox has dead-lettered events.
 
 See `docs/outbox.md` for endpoints and role requirements.
+
+Reservation outbox events include a SHA-256 integrity hash linked to the prior event. A background publisher verifies the full chain before forwarding due events; broker consumers are deduplicated by event ID. `GET /api/outbox/integrity` exposes the chain and in-memory broker status to `reservations:outbox:read` operators. The broker and outbox are in-memory demonstration adapters and are not durable across process restarts; replace them with durable storage and a production broker for deployment.
 
 ## Run Locally
 

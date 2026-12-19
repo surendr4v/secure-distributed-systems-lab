@@ -25,6 +25,8 @@ describe('ReservationOutbox', () => {
       actor: 'system',
       status: 'cancelled',
       createdAt: new Date().toISOString(),
+      previousHash: '0'.repeat(64),
+      integrityHash: '0'.repeat(64),
       outboxStatus: 'pending',
       attempts: 0,
       nextAttemptAt: new Date().toISOString(),
@@ -88,5 +90,25 @@ describe('ReservationOutbox', () => {
       attempts: 0,
       lastError: undefined,
     });
+  });
+
+  it('hash-chains events and detects an invalid sequence', () => {
+    const outbox = new ReservationOutbox();
+    const first = outbox.enqueue({
+      eventType: 'RESERVATION_CREATED',
+      reservationId: 'reservation-1',
+      actor: 'system',
+      status: 'pending',
+    });
+    const second = outbox.enqueue({
+      eventType: 'RESERVATION_CONFIRMED',
+      reservationId: 'reservation-1',
+      actor: 'operator',
+      status: 'confirmed',
+    });
+
+    expect(second.previousHash).toBe(first.integrityHash);
+    expect(outbox.verifyChain()).toBe(true);
+    expect(outbox.verifyEvent({ ...first, status: 'cancelled' })).toBe(false);
   });
 });
