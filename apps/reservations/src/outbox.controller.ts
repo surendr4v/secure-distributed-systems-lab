@@ -8,10 +8,14 @@ import {
 import { Roles } from '../../transactions/src/security/roles.decorator';
 import { RESERVATION_ROLES } from './reservation.constants';
 import { ReservationOutbox } from './reservation.outbox';
+import { ReservationEventPublisher } from './reservation.event-publisher';
 
 @Controller('outbox')
 export class ReservationOutboxController {
-  constructor(private readonly outbox: ReservationOutbox) {}
+  constructor(
+    private readonly outbox: ReservationOutbox,
+    private readonly publisher: ReservationEventPublisher,
+  ) {}
 
   @Get('events')
   @Roles(RESERVATION_ROLES.outboxRead)
@@ -23,6 +27,12 @@ export class ReservationOutboxController {
   @Roles(RESERVATION_ROLES.outboxRead)
   stats() {
     return this.outbox.getStats();
+  }
+
+  @Get('integrity')
+  @Roles(RESERVATION_ROLES.outboxRead)
+  integrity() {
+    return this.publisher.getIntegrityStatus();
   }
 
   @Get('events/:id')

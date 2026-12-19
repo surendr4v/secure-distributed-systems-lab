@@ -25,6 +25,8 @@ export interface ReservationOutboxEvent {
   actor: string;
   status: string;
   createdAt: string;
+  previousHash: string;
+  integrityHash: string;
   outboxStatus: ReservationOutboxStatus;
   attempts: number;
   nextAttemptAt: string;
